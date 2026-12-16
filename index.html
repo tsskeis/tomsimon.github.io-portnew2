@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tom Simon — Mechanical Engineering Dossier</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Space Grotesk', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            carbon: '#0E0E0F',
+            charcoal: '#161618',
+            elevated: '#1C1C1F',
+            hairline: '#2A2A2E',
+            bone: '#F0EDE6',
+            slateStone: '#9C988F',
+            brass: '#D4A853',
+            brassHover: '#E4BE6D',
+            sage: '#7FA896',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0E0E0F;
+      color: #F0EDE6;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    /* Architectural scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0E0E0F; }
+    ::-webkit-scrollbar-thumb { background: #2A2A2E; }
+    ::-webkit-scrollbar-thumb:hover { background: #D4A853; }
+
+    /* Subtle drafting corner reticles */
+    .reticle-frame {
+      position: relative;
+    }
+    .reticle-frame::before,
+    .reticle-frame::after {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .reticle-frame::before {
+      top: -1px;
+      left: -1px;
+      border-top: 2px solid #D4A853;
+      border-left: 2px solid #D4A853;
+    }
+    .reticle-frame::after {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 2px solid #D4A853;
+      border-right: 2px solid #D4A853;
+    }
+
+    /* Edit Mode inline cues */
+    body.edit-mode-active [data-editable="true"] {
+      outline: 1px dashed rgba(212, 168, 83, 0.75);
+      outline-offset: 4px;
+      cursor: text;
+      transition: background-color 0.15s ease, outline-color 0.15s ease;
+    }
+    body.edit-mode-active [data-editable="true"]:hover,
+    body.edit-mode-active [data-editable="true"]:focus {
+      outline: 1px solid #D4A853;
+      background-color: rgba(212, 168, 83, 0.12);
+    }
+
+    /* Visibility rules */
+    body:not(.edit-mode-active) .edit-only {
+      display: none !important;
+    }
+    body.public-locked #admin-controls-bar {
+      display: none !important;
+    }
+
+    /* Print styling */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #0E0E0F !important; }
+      .border-hairline { border-color: #d4d4d4 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen selection:bg-brass/25 selection:text-bone">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-charcoal border border-hairline max-w-md w-full p-6 reticle-frame">
+      <div class="flex items-center gap-2.5 text-brass font-mono text-xs uppercase tracking-widest mb-3">
+        <span class="w-2 h-2 bg-brass inline-block"></span>
+        <span id="confirm-title">Confirm Action</span>
+      </div>
+      <p id="confirm-message" class="text-bone/90 text-sm mb-6 leading-relaxed">Are you sure you want to proceed?</p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel-btn" class="px-4 py-2 text-xs font-mono uppercase tracking-wider border border-hairline text-slateStone hover:text-bone hover:border-bone transition">Cancel</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 text-xs font-mono uppercase tracking-wider bg-brass text-carbon font-semibold hover:bg-brassHover transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 border-b border-hairline bg-carbon/95 backdrop-blur-md no-print">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand / Dossier Mark -->
+      <a href="#top" class="flex items-center gap-3">
+        <span class="w-2.5 h-2.5 bg-brass inline-block"></span>
+        <span id="nav-name" class="font-display font-bold text-bone text-base tracking-tight uppercase">Tom Simon</span>
+        <span class="hidden sm:inline font-mono text-[11px] text-slateStone border-l border-hairline pl-3">DOC // ME-2026</span>
+      </a>
+
+      <!-- Navigation Links -->
+      <nav class="hidden md:flex items-center gap-8 font-mono text-[11px] uppercase tracking-widest text-slateStone">
+        <a href="#projects" class="hover:text-bone transition"><span class="text-brass mr-1.5">01</span>Projects</a>
+        <a href="#capabilities" class="hover:text-bone transition"><span class="text-brass mr-1.5">02</span>Capabilities</a>
+        <a href="#experience" class="hover:text-bone transition"><span class="text-brass mr-1.5">03</span>Experience</a>
+        <a href="#contact" class="hover:text-bone transition"><span class="text-brass mr-1.5">04</span>Contact</a>
+      </nav>
+
+      <!-- Admin Controls Bar (Visible for editing; hidden in public lock mode) -->
+      <div id="admin-controls-bar" class="flex items-center gap-2">
+        <button id="toggle-edit-btn" onclick="toggleEditMode()" class="px-3 py-1.5 border border-hairline bg-charcoal hover:bg-elevated text-bone font-mono text-[11px] uppercase tracking-wider flex items-center gap-2 transition">
+          <span id="edit-indicator" class="w-2 h-2 bg-slateStone"></span>
+          <span id="edit-btn-label">Edit: OFF</span>
+        </button>
+
+        <button onclick="lockPublicView()" title="Hide admin controls for public visitors (unlock with Ctrl+Shift+E or ?edit=true)" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 border border-hairline bg-charcoal hover:border-sage hover:text-sage text-slateStone font-mono text-[11px] uppercase tracking-wider transition">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+          <span>Lock for Public</span>
+        </button>
+
+        <button id="save-html-btn" onclick="exportStandaloneHTML()" title="Download standalone index.html with all edits saved" class="px-3 py-1.5 bg-brass hover:bg-brassHover text-carbon font-mono text-[11px] font-semibold uppercase tracking-wider flex items-center gap-1.5 transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Save HTML</span>
+        </button>
+
+        <button onclick="promptResetData()" title="Reset to default dossier baseline" class="edit-only p-1.5 border border-hairline text-slateStone hover:text-brass hover:border-brass transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Edit Mode Helper Banner -->
+    <div id="edit-banner" class="hidden border-t border-brass/40 bg-charcoal px-5 sm:px-8 py-2.5 font-mono text-[11px] text-bone">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2 h-2 bg-brass inline-block animate-pulse"></span>
+          <span><strong>EDIT MODE ACTIVE</strong> — Click any dashed text to edit inline. Hover any drawing/photo to upload your own. Auto-saves to browser.</span>
+        </div>
+        <div class="flex items-center gap-5 uppercase tracking-wider">
+          <button onclick="exportJSONBackup()" class="text-slateStone hover:text-bone underline">Export JSON</button>
+          <button onclick="lockPublicView()" class="text-sage hover:text-bone underline">Lock for Public</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="top">
+
+    <!-- HERO: Asymmetric Editorial Monograph Header -->
+    <section class="border-b border-hairline">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 py-14 md:py-20 lg:py-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-start">
+
+          <!-- Left Column (7 cols): Display Typography & Bio -->
+          <div class="lg:col-span-7 flex flex-col justify-between space-y-8">
+            <div class="space-y-6">
+              <div class="inline-flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-widest text-bone border border-hairline bg-charcoal px-3 py-1.5">
+                <span class="w-2 h-2 bg-sage inline-block"></span>
+                <span id="hero-status" data-editable="true" data-path="profile.status">High School Sophomore • Open to MechE / R&amp;D Internships</span>
+              </div>
+
+              <h1 id="hero-name" data-editable="true" data-path="profile.name" class="text-5xl sm:text-6xl md:text-7xl lg:text-[84px] font-bold tracking-[-0.03em] leading-[0.95] text-bone uppercase">
+                Tom Simon
+              </h1>
+
+              <p id="hero-role" data-editable="true" data-path="profile.role" class="text-lg sm:text-xl font-medium text-brass tracking-tight max-w-2xl">
+                Mechanical Engineering Student &amp; Landing Gear Lead at Amador UAVs
+              </p>
+
+              <p id="hero-bio" data-editable="true" data-path="profile.bio" class="text-slateStone text-base sm:text-[17px] leading-relaxed max-w-xl">
+                I design, prototype, and test structural aerospace hardware—from carbon fiber composite landing gear assemblies for autonomous UAVs to precision FDM 3D-printed mechanisms. Experienced in Onshape, Autodesk Fusion, composite layups, laser cutting, and rapid shop fabrication.
+              </p>
+            </div>
+
+            <!-- Action Links -->
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+              <a href="#projects" class="px-6 py-3 bg-brass text-carbon hover:bg-brassHover font-mono text-xs font-semibold uppercase tracking-widest transition flex items-center gap-2">
+                <span>View Dossier</span>
+                <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+              </a>
+              <a href="#contact" class="px-6 py-3 border border-hairline hover:border-brass text-bone font-mono text-xs uppercase tracking-widest transition">
+                Contact
+              </a>
+              <button onclick="window.print()" class="px-4 py-3 font-mono text-xs uppercase tracking-widest text-slateStone hover:text-bone transition flex items-center gap-1.5">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                <span>Print</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Column (5 cols): Technical Drawing & Spec Grid -->
+          <div class="lg:col-span-5 border border-hairline bg-charcoal reticle-frame">
+            <div class="px-4 py-2.5 border-b border-hairline flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-slateStone">
+              <span>FIG 0.1 // PRIMARY ASSEMBLY</span>
+              <span id="hero-location" data-editable="true" data-path="profile.location" class="text-bone">Pleasanton, CA</span>
+            </div>
+
+            <!-- Replaceable Hero Technical Drawing -->
+            <div class="relative aspect-[4/3] bg-carbon border-b border-hairline overflow-hidden group">
+              <img id="hero-image" src="" alt="UAV Landing Gear Orthographic Drawing" class="w-full h-full object-cover" />
+              <div class="edit-only absolute inset-0 bg-carbon/85 flex flex-col items-center justify-center gap-3 p-4">
+                <label class="cursor-pointer px-4 py-2 bg-brass text-carbon font-mono text-xs font-semibold uppercase tracking-wider hover:bg-brassHover transition flex items-center gap-2">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  <span>Upload Your Photo</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'profile.image')" />
+                </label>
+                <button onclick="promptImageURL('profile.image')" class="font-mono text-[11px] text-bone underline hover:text-brass">Or paste image URL</button>
+              </div>
+            </div>
+
+            <!-- Telemetry Spec Grid -->
+            <div class="grid grid-cols-2 divide-x divide-y divide-hairline font-mono">
+              <div class="p-4">
+                <span class="block text-[10px] uppercase tracking-widest text-slateStone mb-1">Team</span>
+                <span id="stat-team" data-editable="true" data-path="profile.statTeam" class="text-xs font-medium text-bone">Amador UAVs</span>
+              </div>
+              <div class="p-4">
+                <span class="block text-[10px] uppercase tracking-widest text-slateStone mb-1">Lead Role</span>
+                <span id="stat-role" data-editable="true" data-path="profile.statRole" class="text-xs font-medium text-brass">Landing Gear Lead</span>
+              </div>
+              <div class="p-4">
+                <span class="block text-[10px] uppercase tracking-widest text-slateStone mb-1">Primary CAD</span>
+                <span id="stat-cad" data-editable="true" data-path="profile.statCad" class="text-xs font-medium text-bone">Onshape &amp; Fusion</span>
+              </div>
+              <div class="p-4">
+                <span class="block text-[10px] uppercase tracking-widest text-slateStone mb-1">Grade</span>
+                <span id="stat-grade" data-editable="true" data-path="profile.statGrade" class="text-xs font-medium text-sage">10th Grade (Sophomore)</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 // PROJECTS: Numbered Aerospace Dossier Rows -->
+    <section id="projects" class="border-b border-hairline">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 py-16 md:py-20">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-widest text-brass mb-2">01 // Hardware Index</p>
+            <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-bone uppercase">Selected Projects</h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- Category Filter Strip -->
+            <div id="category-tabs-container" class="flex flex-wrap items-center gap-1.5">
+              <!-- Rendered dynamically -->
+            </div>
+
+            <button onclick="addNewProject()" class="edit-only px-4 py-2 bg-brass text-carbon font-mono text-[11px] font-semibold uppercase tracking-wider hover:bg-brassHover transition flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Add Project</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Numbered Monograph Project Rows -->
+        <div id="projects-list" class="border-t border-hairline divide-y divide-hairline">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 // CAPABILITIES: Hairline Spec Matrix -->
+    <section id="capabilities" class="border-b border-hairline">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 py-16 md:py-20">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-widest text-brass mb-2">02 // Tools &amp; Processes</p>
+            <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-bone uppercase">Capabilities</h2>
+          </div>
+          <button onclick="addSkillGroup()" class="edit-only px-3.5 py-2 border border-hairline bg-charcoal hover:border-brass text-bone font-mono text-[11px] uppercase tracking-wider flex items-center gap-1.5 transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Add Category</span>
+          </button>
+        </div>
+
+        <div id="skills-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 border-t border-l border-hairline">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 // EXPERIENCE: Flight-Test & Shop Log -->
+    <section id="experience" class="border-b border-hairline">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 py-16 md:py-20">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-widest text-brass mb-2">03 // Leadership &amp; Roles</p>
+            <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-bone uppercase">Experience</h2>
+          </div>
+          <button onclick="addExperienceItem()" class="edit-only px-3.5 py-2 border border-hairline bg-charcoal hover:border-brass text-bone font-mono text-[11px] uppercase tracking-wider flex items-center gap-1.5 transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Add Role</span>
+          </button>
+        </div>
+
+        <div id="experience-list" class="border-t border-hairline divide-y divide-hairline">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 // CONTACT -->
+    <section id="contact">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 py-16 md:py-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          <div class="lg:col-span-7 space-y-5">
+            <p class="font-mono text-xs uppercase tracking-widest text-brass">04 // Direct Channel</p>
+            <h2 id="contact-heading" data-editable="true" data-path="contact.heading" class="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-bone leading-[1.08]">
+              Looking for a dedicated Mechanical Engineering intern or collaborator?
+            </h2>
+            <p id="contact-subtext" data-editable="true" data-path="contact.subtext" class="text-slateStone text-base leading-relaxed max-w-xl">
+              I'm currently a high school sophomore actively building UAV structures and hardware projects, and open to summer or part-time mechanical engineering, R&amp;D, and fabrication internships. Feel free to reach out!
+            </p>
+          </div>
+
+          <div class="lg:col-span-5 border border-hairline bg-charcoal divide-y divide-hairline font-mono text-xs reticle-frame">
+            <div class="p-4 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <span class="block text-[10px] uppercase tracking-widest text-slateStone mb-1">Email</span>
+                <span id="contact-email" data-editable="true" data-path="contact.email" class="text-bone truncate block">tom.simon@example.com</span>
+              </div>
+              <button onclick="copyEmail()" class="px-3 py-1.5 border border-hairline hover:border-brass hover:text-brass text-slateStone uppercase tracking-wider shrink-0 transition">Copy</button>
+            </div>
+            <div class="p-4">
+              <span class="block text-[10px] uppercase tracking-widest text-slateStone mb-1">Onshape / CAD Portfolio</span>
+              <span id="contact-cad-link" data-editable="true" data-path="contact.cadPortfolio" class="text-bone truncate block">onshape.com/u/tom-simon-mech</span>
+            </div>
+            <div class="p-4">
+              <span class="block text-[10px] uppercase tracking-widest text-slateStone mb-1">LinkedIn</span>
+              <span id="contact-linkedin" data-editable="true" data-path="contact.linkedin" class="text-bone truncate block">linkedin.com/in/tom-simon-uav</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimal Technical Footer -->
+  <footer class="border-t border-hairline bg-charcoal">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-widest text-slateStone">
+      <span>© 2026 Tom Simon // Mechanical Engineering</span>
+      <span>Pleasanton, CA — Amador UAVs</span>
+    </div>
+  </footer>
+
+  <!-- PROJECT DETAIL & SUBPROJECT TABS MODAL -->
+  <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-carbon border border-hairline max-w-5xl w-full my-auto flex flex-col max-h-[92vh] shadow-2xl reticle-frame">
+      <!-- Top Bar -->
+      <div class="px-5 sm:px-7 py-4 bg-charcoal border-b border-hairline flex items-center justify-between gap-4 shrink-0">
+        <div class="flex items-center gap-3 font-mono text-xs uppercase tracking-widest min-w-0">
+          <span class="w-2 h-2 bg-brass shrink-0"></span>
+          <span id="modal-project-category" class="text-bone truncate">Amador UAVs</span>
+          <span class="text-slateStone">/</span>
+          <span id="modal-project-date" class="text-slateStone truncate">2025 – Present</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="modal-delete-project-btn" onclick="deleteCurrentModalProject()" class="edit-only px-3 py-1.5 border border-hairline text-slateStone hover:border-brass hover:text-brass font-mono text-[11px] uppercase tracking-wider flex items-center gap-1.5 transition">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>Delete</span>
+          </button>
+          <button onclick="closeProjectModal()" class="p-2 border border-hairline text-slateStone hover:text-bone hover:border-bone transition" aria-label="Close modal">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Scrollable Content -->
+      <div class="p-5 sm:p-8 overflow-y-auto space-y-8">
+        <div>
+          <h3 id="modal-project-title" class="text-2xl sm:text-4xl font-bold text-bone tracking-tight uppercase">Project Title</h3>
+          <p id="modal-project-summary" class="text-slateStone text-sm sm:text-base mt-3 leading-relaxed max-w-3xl">Project summary</p>
+
+          <!-- Edit Mode Metadata -->
+          <div class="edit-only grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5 p-4 bg-charcoal border border-hairline">
+            <div>
+              <label class="block font-mono text-[10px] uppercase tracking-widest text-slateStone mb-1.5">Category</label>
+              <select id="modal-category-select" onchange="updateModalProjectField('category', this.value)" class="w-full bg-carbon border border-hairline px-3 py-2 font-mono text-xs text-bone focus:outline-none focus:border-brass"></select>
+            </div>
+            <div>
+              <label class="block font-mono text-[10px] uppercase tracking-widest text-slateStone mb-1.5">Timeline / Date</label>
+              <input id="modal-date-input" type="text" oninput="updateModalProjectField('date', this.value)" class="w-full bg-carbon border border-hairline px-3 py-2 font-mono text-xs text-bone focus:outline-none focus:border-brass" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Subproject Tabs -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="font-mono text-[11px] uppercase tracking-widest text-slateStone">Subproject Modules</span>
+            <button onclick="addSubprojectTab()" class="edit-only px-3 py-1 bg-brass text-carbon font-mono text-[11px] font-semibold uppercase tracking-wider hover:bg-brassHover transition flex items-center gap-1">
+              <i data-lucide="plus" class="w-3 h-3"></i>
+              <span>Add Tab</span>
+            </button>
+          </div>
+          <div id="subproject-tabs-bar" class="flex items-center gap-2 overflow-x-auto border-b border-hairline pb-3">
+            <!-- Dynamic tabs -->
+          </div>
+        </div>
+
+        <!-- Active Subproject Panel -->
+        <div id="subproject-content-panel" class="space-y-6">
+          <!-- Dynamic content -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Engine -->
+  <script id="portfolio-engine">
+    // Bespoke Inline SVG Orthographic Technical Drawings (Bone White + Champagne Brass + Titanium Sage)
+    function makeTechnicalSVG(type) {
+      const svgs = {
+        hero: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+          <rect width="800" height="600" fill="#0E0E0F"/>
+          <g stroke="#2A2A2E" stroke-width="1">
+            <line x1="56" y1="56" x2="744" y2="56"/>
+            <line x1="56" y1="544" x2="744" y2="544"/>
+            <line x1="56" y1="56" x2="56" y2="544"/>
+            <line x1="744" y1="56" x2="744" y2="544"/>
+            <line x1="400" y1="56" x2="400" y2="544" stroke-dasharray="4 6"/>
+            <line x1="56" y1="300" x2="744" y2="300" stroke-dasharray="4 6"/>
+          </g>
+          <g transform="translate(400,255)" fill="none">
+            <path d="M -90,-65 L 90,-65 L 115,0 L 75,35 L -75,35 L -115,0 Z" fill="#161618" stroke="#F0EDE6" stroke-width="2"/>
+            <rect x="-45" y="-42" width="90" height="32" stroke="#9C988F" stroke-width="1.2"/>
+            <circle cx="-58" cy="35" r="7" fill="#0E0E0F" stroke="#D4A853" stroke-width="2"/>
+            <circle cx="58" cy="35" r="7" fill="#0E0E0F" stroke="#D4A853" stroke-width="2"/>
+            <path d="M -66,35 C -115,105 -170,155 -245,195 L -272,195 C -192,148 -135,98 -82,35 Z" fill="#1C1C1F" stroke="#F0EDE6" stroke-width="2"/>
+            <path d="M 66,35 C 115,105 170,155 245,195 L 272,195 C 192,148 135,98 82,35 Z" fill="#1C1C1F" stroke="#F0EDE6" stroke-width="2"/>
+            <rect x="-292" y="192" width="60" height="10" fill="#D4A853"/>
+            <rect x="232" y="192" width="60" height="10" fill="#D4A853"/>
+            <line x1="-262" y1="232" x2="262" y2="232" stroke="#7FA896" stroke-width="1"/>
+            <line x1="-262" y1="224" x2="-262" y2="240" stroke="#7FA896" stroke-width="1"/>
+            <line x1="262" y1="224" x2="262" y2="240" stroke="#7FA896" stroke-width="1"/>
+            <text x="0" y="250" text-anchor="middle" fill="#F0EDE6" font-family="monospace" font-size="11" letter-spacing="1.5">TRACK WIDTH // PARAMETRIC</text>
+          </g>
+          <text x="76" y="88" fill="#D4A853" font-family="monospace" font-size="12" letter-spacing="2">DWG NO. AU-LG-02</text>
+          <text x="76" y="520" fill="#9C988F" font-family="monospace" font-size="11">MAT: 2X2 TWILL CF // TARGET &lt; 250G</text>
+          <text x="615" y="88" fill="#7FA896" font-family="monospace" font-size="11">SCALE 1:2</text>
+        </svg>`,
+
+        gear: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+          <rect width="800" height="500" fill="#0E0E0F"/>
+          <g stroke="#2A2A2E" stroke-width="1">
+            <rect x="36" y="36" width="728" height="428" fill="none"/>
+            <line x1="400" y1="36" x2="400" y2="464" stroke-dasharray="4 6"/>
+          </g>
+          <g transform="translate(400,195)" fill="none">
+            <rect x="-120" y="-42" width="240" height="48" fill="#161618" stroke="#F0EDE6" stroke-width="2"/>
+            <path d="M -92,6 Q -160,105 -250,175 L -222,182 Q -138,112 -72,6 Z" fill="#1C1C1F" stroke="#F0EDE6" stroke-width="2"/>
+            <path d="M 92,6 Q 160,105 250,175 L 222,182 Q 138,112 72,6 Z" fill="#1C1C1F" stroke="#F0EDE6" stroke-width="2"/>
+            <circle cx="-82" cy="6" r="6" fill="#D4A853"/>
+            <circle cx="82" cy="6" r="6" fill="#D4A853"/>
+            <line x1="-260" y1="196" x2="260" y2="196" stroke="#D4A853" stroke-width="1.5" stroke-dasharray="6 4"/>
+          </g>
+          <text x="58" y="68" fill="#D4A853" font-family="monospace" font-size="12" letter-spacing="2">ASSY-01 // LANDING GEAR ARCHITECTURE</text>
+          <text x="58" y="442" fill="#9C988F" font-family="monospace" font-size="11">ONSHAPE + ANSYS STRUCTURAL LOAD PATH</text>
+        </svg>`,
+
+        carbon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+          <defs>
+            <pattern id="twill2x2" width="24" height="24" patternUnits="userSpaceOnUse">
+              <rect width="24" height="24" fill="#0E0E0F"/>
+              <rect x="0" y="0" width="12" height="6" fill="#1C1C1F" stroke="#2A2A2E" stroke-width="0.6"/>
+              <rect x="6" y="6" width="12" height="6" fill="#1C1C1F" stroke="#2A2A2E" stroke-width="0.6"/>
+              <rect x="12" y="12" width="12" height="6" fill="#1C1C1F" stroke="#2A2A2E" stroke-width="0.6"/>
+              <rect x="0" y="18" width="12" height="6" fill="#1C1C1F" stroke="#2A2A2E" stroke-width="0.6"/>
+            </pattern>
+          </defs>
+          <rect width="800" height="500" fill="url(#twill2x2)"/>
+          <rect x="36" y="36" width="728" height="428" fill="none" stroke="#2A2A2E" stroke-width="1"/>
+          <g transform="translate(400,250)" fill="none">
+            <rect x="-150" y="-95" width="300" height="190" fill="#0E0E0F" fill-opacity="0.9" stroke="#F0EDE6" stroke-width="1.5"/>
+            <line x1="-115" y1="0" x2="115" y2="0" stroke="#D4A853" stroke-width="1.8"/>
+            <line x1="0" y1="-72" x2="0" y2="72" stroke="#D4A853" stroke-width="1.8"/>
+            <line x1="-90" y1="-65" x2="90" y2="65" stroke="#7FA896" stroke-width="1.4" stroke-dasharray="5 4"/>
+            <line x1="-90" y1="65" x2="90" y2="-65" stroke="#7FA896" stroke-width="1.4" stroke-dasharray="5 4"/>
+            <text x="122" y="4" fill="#D4A853" font-family="monospace" font-size="11">0°</text>
+            <text x="-8" y="-80" fill="#D4A853" font-family="monospace" font-size="11">90°</text>
+            <text x="95" y="-65" fill="#7FA896" font-family="monospace" font-size="11">±45°</text>
+          </g>
+          <text x="58" y="68" fill="#D4A853" font-family="monospace" font-size="12" letter-spacing="2">MAT-CF // 2X2 TWILL WEAVE + EPOXY</text>
+          <text x="58" y="442" fill="#F0EDE6" font-family="monospace" font-size="11">&gt; 25% WEIGHT SAVINGS VS 6061 ALUMINUM</text>
+        </svg>`,
+
+        quad: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+          <rect width="800" height="500" fill="#0E0E0F"/>
+          <rect x="36" y="36" width="728" height="428" fill="none" stroke="#2A2A2E" stroke-width="1"/>
+          <g transform="translate(400,250)" fill="none">
+            <line x1="-175" y1="-125" x2="175" y2="125" stroke="#F0EDE6" stroke-width="14"/>
+            <line x1="-175" y1="125" x2="175" y2="-125" stroke="#F0EDE6" stroke-width="14"/>
+            <line x1="-175" y1="-125" x2="175" y2="125" stroke="#0E0E0F" stroke-width="10"/>
+            <line x1="-175" y1="125" x2="175" y2="-125" stroke="#0E0E0F" stroke-width="10"/>
+            <circle cx="-175" cy="-125" r="68" stroke="#9C988F" stroke-dasharray="5 5" stroke-width="1.2"/>
+            <circle cx="175" cy="-125" r="68" stroke="#9C988F" stroke-dasharray="5 5" stroke-width="1.2"/>
+            <circle cx="-175" cy="125" r="68" stroke="#9C988F" stroke-dasharray="5 5" stroke-width="1.2"/>
+            <circle cx="175" cy="125" r="68" stroke="#9C988F" stroke-dasharray="5 5" stroke-width="1.2"/>
+            <rect x="-50" y="-76" width="100" height="152" fill="#161618" stroke="#F0EDE6" stroke-width="2"/>
+            <circle cx="0" cy="0" r="14" stroke="#D4A853" stroke-width="2"/>
+            <line x1="-26" y1="0" x2="26" y2="0" stroke="#D4A853" stroke-width="1.5"/>
+            <line x1="0" y1="-26" x2="0" y2="26" stroke="#D4A853" stroke-width="1.5"/>
+          </g>
+          <text x="58" y="68" fill="#D4A853" font-family="monospace" font-size="12" letter-spacing="2">ASSY-02 // 225MM TRUE-X QUAD AIRFRAME</text>
+          <text x="58" y="442" fill="#9C988F" font-family="monospace" font-size="11">AUTODESK FUSION // CG ALIGNED &lt; 1.2MM</text>
+        </svg>`,
+
+        tpu: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+          <rect width="800" height="500" fill="#0E0E0F"/>
+          <rect x="36" y="36" width="728" height="428" fill="none" stroke="#2A2A2E" stroke-width="1"/>
+          <g transform="translate(400,250)" fill="none">
+            <rect x="-150" y="-85" width="300" height="24" fill="#161618" stroke="#F0EDE6" stroke-width="2"/>
+            <rect x="-150" y="61" width="300" height="24" fill="#161618" stroke="#F0EDE6" stroke-width="2"/>
+            <path d="M -90,-61 C -130,-20 -50,20 -90,61 M -30,-61 C -70,-20 10,20 -30,61 M 30,-61 C -10,-20 70,20 30,61 M 90,-61 C 50,-20 130,20 90,61" stroke="#D4A853" stroke-width="3"/>
+          </g>
+          <text x="58" y="68" fill="#D4A853" font-family="monospace" font-size="12" letter-spacing="2">SEC-02B // 95A TPU VIBRATION ISOLATOR</text>
+          <text x="58" y="442" fill="#9C988F" font-family="monospace" font-size="11">25% GYROID INFILL // 228°C DIRECT DRIVE</text>
+        </svg>`,
+
+        rig: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+          <rect width="800" height="500" fill="#0E0E0F"/>
+          <rect x="36" y="36" width="728" height="428" fill="none" stroke="#2A2A2E" stroke-width="1"/>
+          <g transform="translate(400,250)" fill="none">
+            <rect x="-220" y="140" width="440" height="20" fill="#161618" stroke="#F0EDE6" stroke-width="2"/>
+            <line x1="-110" y1="-155" x2="-110" y2="140" stroke="#F0EDE6" stroke-width="3.5"/>
+            <line x1="110" y1="-155" x2="110" y2="140" stroke="#F0EDE6" stroke-width="3.5"/>
+            <rect x="-135" y="-170" width="270" height="16" fill="#161618" stroke="#F0EDE6" stroke-width="2"/>
+            <rect x="-126" y="-50" width="252" height="56" fill="#1C1C1F" stroke="#D4A853" stroke-width="2"/>
+            <g stroke="#7FA896" stroke-width="1.2">
+              <line x1="138" y1="-130" x2="158" y2="-130"/><line x1="138" y1="-80" x2="152" y2="-80"/>
+              <line x1="138" y1="-30" x2="158" y2="-30"/><line x1="138" y1="20" x2="152" y2="20"/>
+              <line x1="138" y1="70" x2="158" y2="70"/><line x1="138" y1="120" x2="152" y2="120"/>
+            </g>
+            <text x="166" y="-126" fill="#7FA896" font-family="monospace" font-size="10">1.2m</text>
+            <text x="166" y="124" fill="#7FA896" font-family="monospace" font-size="10">0.0m</text>
+          </g>
+          <text x="58" y="68" fill="#D4A853" font-family="monospace" font-size="12" letter-spacing="2">TEST-03 // VERTICAL DROP-TEST RIG</text>
+          <text x="58" y="442" fill="#9C988F" font-family="monospace" font-size="11">POPLAR HARDWOOD + 6MM BALTIC BIRCH</text>
+        </svg>`
+      };
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svgs[type] || svgs.gear);
+    }
+
+    // Complete Preserved Portfolio Data for Tom Simon
+    const DEFAULT_DATA = {
+      profile: {
+        name: "Tom Simon",
+        role: "Mechanical Engineering Student & Landing Gear Lead at Amador UAVs",
+        status: "High School Sophomore • Open to MechE / R&D Internships",
+        bio: "I design, prototype, and test structural aerospace hardware—from carbon fiber composite landing gear assemblies for autonomous UAVs to precision FDM 3D-printed mechanisms. Experienced in Onshape, Autodesk Fusion, composite layups, laser cutting, and rapid shop fabrication.",
+        location: "Pleasanton, CA",
+        image: makeTechnicalSVG("hero"),
+        statTeam: "Amador UAVs",
+        statRole: "Landing Gear Lead",
+        statCad: "Onshape & Fusion",
+        statGrade: "10th Grade (Sophomore)"
+      },
+      categories: [
+        "All Projects",
+        "Amador UAVs",
+        "CAD & Design",
+        "Composites & Fab"
+      ],
+      projects: [
+        {
+          id: "proj-uav-gear",
+          title: "Autonomous UAV Landing Gear System",
+          category: "Amador UAVs",
+          date: "2025 – Present",
+          coverImage: makeTechnicalSVG("gear"),
+          summary: "Leading the mechanical design, carbon fiber layup manufacturing, and drop-impact testing of a lightweight, high-stiffness landing gear assembly for Amador UAVs' competition aircraft.",
+          tags: ["Onshape", "Carbon Fiber Layup", "FDM 3D Printing", "UAV Structures"],
+          subprojects: [
+            {
+              id: "sub-gear-overview",
+              tabTitle: "1. System Overview",
+              heading: "Full Landing Gear Architecture & Load Requirements",
+              description: "Designed to absorb hard-landings while maintaining ground clearance for payloads, propellers, and sensors. Iterated in Onshape with parametric mounting brackets so strut angles and track width can be adjusted without rebuilding the assembly.",
+              image: makeTechnicalSVG("gear"),
+              specs: [
+                { label: "Target Mass Budget", value: "< 250 g total assembly" },
+                { label: "Primary CAD", value: "Onshape (With Ansys Simulations)" },
+                { label: "Status", value: "Fiberglass Prototypes" }
+              ]
+            },
+            {
+              id: "sub-gear-cf",
+              tabTitle: "2. Carbon Fiber Struts",
+              heading: "Wet Layup & Vacuum-Bagged Carbon Fiber Strut Fabrication",
+              description: "Fabricated custom curved main gear legs using bidirectional 2X2 twill carbon fiber weave and structural epoxy. Optimized fiber orientation (0°/90° and ±45° plies) to resist bending moments while flexing slightly to dissipate landing energy.",
+              image: makeTechnicalSVG("carbon"),
+              specs: [
+                { label: "Material", value: "2X2 Twill Carbon Fiber + Epoxy" },
+                { label: "Weight Savings", value: "Over 25% lighter than 6061 aluminum" }
+              ]
+            }
+          ]
+        },
+        {
+          id: "proj-drone-testbed",
+          title: "Modular Carbon-FDM Quadcopter Airframe",
+          category: "CAD & Design",
+          date: "2025",
+          coverImage: makeTechnicalSVG("quad"),
+          summary: "Custom 5-inch autonomous testbed frame combining laser-cut carbon fiber center plates with vibration-isolated FDM TPU/PETG motor mounts and avionics bays.",
+          tags: ["Autodesk Fusion", "Laser Cutting", "TPU Dampening", "DFM"],
+          subprojects: [
+            {
+              id: "sub-frame-cad",
+              tabTitle: "1. Frame CAD & Packaging",
+              heading: "Avionics Stack Packaging & Center-of-Gravity Balancing",
+              description: "Modeled every electronic component (flight controller, ESC, GPS mast, battery) in Autodesk Fusion to ensure the center of gravity aligned within 1.5 mm of the thrust center.",
+              image: makeTechnicalSVG("quad"),
+              specs: [
+                { label: "CAD Suite", value: "Autodesk Fusion" },
+                { label: "Wheelbase", value: "225 mm True-X" },
+                { label: "Dry Weight", value: "148 g (Frame + Hardware)" },
+                { label: "CG Accuracy", value: "Within 1.2 mm of geometric center" }
+              ]
+            },
+            {
+              id: "sub-frame-tpu",
+              tabTitle: "2. TPU Vibration Mounts",
+              heading: "95A TPU Gyro & Camera Isolation Mounts",
+              description: "Tuned extrusion temperatures and retraction settings on my FDM printer to produce flexible 95A TPU soft-mounts that reduced high-frequency motor noise reaching the IMU.",
+              image: makeTechnicalSVG("tpu"),
+              specs: [
+                { label: "Filament", value: "95A Shore Hardness TPU" },
+                { label: "Infill Strategy", value: "25% Gyroid for isotropic flex" },
+                { label: "Nozzle Temp", value: "228°C Direct Drive" },
+                { label: "Result", value: "Cleaner gyro logs at full throttle" }
+              ]
+            }
+          ]
+        },
+        {
+          id: "proj-test-rig",
+          title: "Laser-Cut & Hardwood Drop-Test Rig",
+          category: "Composites & Fab",
+          date: "2024 – 2025",
+          coverImage: makeTechnicalSVG("rig"),
+          summary: "Shop-built vertical guide rail test stand combining Baltic birch laser-cut carriages, hardwood framing, and linear bearings to measure landing gear deflection under controlled drop heights.",
+          tags: ["Laser Cutting", "Woodworking", "Test Engineering", "Onshape"],
+          subprojects: [
+            {
+              id: "sub-rig-structure",
+              tabTitle: "1. Frame & Guide Carriage",
+              heading: "Woodworking Base & Laser-Cut Birch Carriage",
+              description: "Built a rigid hardwood A-frame base using mortise-and-tenon joinery and fabricated a slotted Baltic birch plywood carriage on the laser cutter with kerf-compensated finger joints.",
+              image: makeTechnicalSVG("rig"),
+              specs: [
+                { label: "Materials", value: "Poplar Hardwood + 6mm Baltic Birch" },
+                { label: "Laser Kerf Offset", value: "0.08 mm press-fit joints" },
+                { label: "Max Drop Height", value: "1.2 meters" },
+                { label: "Instrumentation", value: "High-speed 240fps scale backdrop" }
+              ]
+            }
+          ]
+        }
+      ],
+      skills: [
+        {
+          id: "skill-cad",
+          category: "CAD & Engineering Design",
+          items: [
+            "Onshape (Assemblies & Drawings)",
+            "Autodesk Fusion (Fusion 360)",
+            "Parametric Modeling",
+            "Design for Manufacturing (DFM)",
+            "Tolerance Stack-up & Fits"
+          ]
+        },
+        {
+          id: "skill-composites",
+          category: "Composites & Shop Fabrication",
+          items: [
+            "Carbon Fiber Wet Layups",
+            "Vacuum Bagging",
+            "CO2 Laser Cutting (Acrylic/Birch)",
+            "Woodworking & Joinery",
+            "Hand & Power Tool Prototyping"
+          ]
+        },
+        {
+          id: "skill-3dp",
+          category: "Additive Manufacturing (FDM)",
+          items: [
+            "FDM 3D Printing & Calibration",
+            "PLA, PETG, ABS, 95A TPU",
+            "Print Orientation for Strength",
+            "Heat-Set Inserts & Post-Processing",
+            "3D Printer Repair and Issue Diagnosis"
+          ]
+        },
+        {
+          id: "skill-aero",
+          category: "UAV & Aerospace Systems",
+          items: [
+            "UAV Landing Gear Design",
+            "Structural Load Path Analysis",
+            "Drop & Impact Testing",
+            "Airframe Hardware Integration",
+            "Weight & CG Optimization"
+          ]
+        }
+      ],
+      experience: [
+        {
+          id: "exp-1",
+          role: "Landing Gear Lead",
+          organization: "Amador UAVs (Competitive Autonomous Aircraft Team)",
+          period: "2025 – Present",
+          description: "Lead mechanical design, CAD modeling (Onshape), and carbon fiber fabrication for the aircraft's landing gear subsystem. Coordinate interface tolerances with airframe and avionics subteams, run drop-test validations, and mentor newer members on FDM 3D printing and composite safety."
+        },
+        {
+          id: "exp-2",
+          role: "Mechanical Engineering Student & Maker",
+          organization: "High School Engineering & Personal Workshop",
+          period: "2024 – Present",
+          description: "Design and fabricate custom mechanical assemblies using Autodesk Fusion, Onshape, FDM 3D printers, CNC machines, laser cutters, and woodworking tools. Focused on iterative prototyping, testing, and engineering documentation."
+        }
+      ],
+      contact: {
+        heading: "Looking for a dedicated Mechanical Engineering intern or collaborator?",
+        subtext: "I'm currently a high school sophomore actively building UAV structures and hardware projects, and open to summer or part-time mechanical engineering, R&D, and fabrication internships. Feel free to reach out!",
+        email: "tom.simon@example.com",
+        cadPortfolio: "onshape.com/u/tom-simon-mech",
+        linkedin: "linkedin.com/in/tom-simon-uav"
+      }
+    };
+
+    const STORAGE_KEY = "tom_simon_dossier_brass_v1";
+    let portfolioData = loadPortfolioData();
+    let isEditMode = false;
+    let activeCategory = "All Projects";
+    let activeModalProjectId = null;
+    let activeSubprojectIndex = 0;
+
+    // Keyboard shortcut to unlock admin controls (Ctrl+Shift+E or Cmd+Shift+E)
+    window.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "e") {
+        e.preventDefault();
+        document.body.classList.remove("public-locked");
+        if (!isEditMode) toggleEditMode();
+      }
+    });
+
+    function initPublicLockState() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("locked") === "true") {
+        document.body.classList.add("public-locked");
+      } else if (params.get("edit") === "true") {
+        document.body.classList.remove("public-locked");
+      }
+    }
+
+    function lockPublicView() {
+      if (isEditMode) toggleEditMode();
+      document.body.classList.add("public-locked");
+      showToast("Locked for public view — press Ctrl+Shift+E or add ?edit=true to unlock");
+    }
+
+    function loadPortfolioData() {
+      try {
+        const embedded = document.getElementById("embedded-portfolio-state");
+        if (embedded && embedded.textContent.trim()) {
+          const parsed = JSON.parse(embedded.textContent);
+          if (parsed && parsed.profile) return parsed;
+        }
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {
+        console.warn("Using default dossier data:", e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function savePortfolioData(silent = true) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(portfolioData));
+        if (!silent) showToast("Saved locally");
+      } catch (e) {
+        showToast("Storage full — try smaller images");
+      }
+    }
+
+    function showToast(msg) {
+      const c = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      el.className = "px-4 py-2.5 bg-charcoal border border-brass text-bone font-mono text-[11px] uppercase tracking-wider shadow-xl transition-opacity duration-300";
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    function customConfirm(title, message, onConfirm) {
+      const modal = document.getElementById("confirm-modal");
+      document.getElementById("confirm-title").textContent = title;
+      document.getElementById("confirm-message").textContent = message;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      const ok = document.getElementById("confirm-ok-btn");
+      const cancel = document.getElementById("confirm-cancel-btn");
+      const cleanup = () => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        ok.onclick = null;
+        cancel.onclick = null;
+      };
+      ok.onclick = () => { cleanup(); onConfirm(); };
+      cancel.onclick = cleanup;
+    }
+
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      document.body.classList.toggle("edit-mode-active", isEditMode);
+      const label = document.getElementById("edit-btn-label");
+      const ind = document.getElementById("edit-indicator");
+      const banner = document.getElementById("edit-banner");
+      if (isEditMode) {
+        label.textContent = "Edit: ON";
+        ind.className = "w-2 h-2 bg-brass animate-pulse";
+        banner.classList.remove("hidden");
+        showToast("Edit Mode ON");
+      } else {
+        label.textContent = "Edit: OFF";
+        ind.className = "w-2 h-2 bg-slateStone";
+        banner.classList.add("hidden");
+        savePortfolioData(false);
+      }
+      renderAll();
+    }
+
+    function setByPath(obj, path, val) {
+      const parts = path.split(".");
+      let cur = obj;
+      for (let i = 0; i < parts.length - 1; i++) cur = cur[parts[i]];
+      cur[parts[parts.length - 1]] = val;
+    }
+
+    function applyContentEditable() {
+      document.querySelectorAll('[data-editable="true"]').forEach(el => {
+        el.setAttribute("contenteditable", isEditMode ? "true" : "false");
+        if (!el.dataset.bound) {
+          el.dataset.bound = "true";
+          el.addEventListener("blur", () => {
+            const p = el.dataset.path;
+            if (p) {
+              setByPath(portfolioData, p, el.innerText.trim());
+              if (p === "profile.name") {
+                document.getElementById("nav-name").textContent = el.innerText.trim();
+              }
+              savePortfolioData(true);
+            }
+          });
+        }
+      });
+    }
+
+    function handleImageUpload(event, targetPath, cb) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (targetPath) {
+          setByPath(portfolioData, targetPath, e.target.result);
+          savePortfolioData(false);
+          renderAll();
+        }
+        if (cb) cb(e.target.result);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function promptImageURL(targetPath, cb) {
+      const url = window.prompt("Paste an image URL (https://...):");
+      if (url && url.trim()) {
+        if (targetPath) {
+          setByPath(portfolioData, targetPath, url.trim());
+          savePortfolioData(false);
+          renderAll();
+        }
+        if (cb) cb(url.trim());
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderProfile() {
+      const p = portfolioData.profile;
+      document.getElementById("nav-name").textContent = p.name;
+      document.getElementById("hero-name").textContent = p.name;
+      document.getElementById("hero-role").textContent = p.role;
+      document.getElementById("hero-status").textContent = p.status;
+      document.getElementById("hero-bio").textContent = p.bio;
+      document.getElementById("hero-location").textContent = p.location;
+      document.getElementById("hero-image").src = p.image;
+      document.getElementById("stat-team").textContent = p.statTeam;
+      document.getElementById("stat-role").textContent = p.statRole;
+      document.getElementById("stat-cad").textContent = p.statCad;
+      document.getElementById("stat-grade").textContent = p.statGrade;
+
+      const c = portfolioData.contact;
+      document.getElementById("contact-heading").textContent = c.heading;
+      document.getElementById("contact-subtext").textContent = c.subtext;
+      document.getElementById("contact-email").textContent = c.email;
+      document.getElementById("contact-cad-link").textContent = c.cadPortfolio;
+      document.getElementById("contact-linkedin").textContent = c.linkedin;
+    }
+
+    function renderCategories() {
+      const container = document.getElementById("category-tabs-container");
+      container.innerHTML = "";
+      portfolioData.categories.forEach((cat, idx) => {
+        const active = cat === activeCategory;
+        const wrap = document.createElement("div");
+        wrap.className = "inline-flex items-center";
+        const btn = document.createElement("button");
+        btn.className = active
+          ? "px-3 py-1.5 bg-brass text-carbon font-mono text-[11px] font-semibold uppercase tracking-wider transition"
+          : "px-3 py-1.5 border border-hairline text-slateStone hover:text-bone hover:border-brass font-mono text-[11px] uppercase tracking-wider transition";
+        btn.textContent = cat;
+        btn.onclick = () => {
+          activeCategory = cat;
+          renderCategories();
+          renderProjects();
+        };
+        wrap.appendChild(btn);
+
+        if (isEditMode && idx > 0) {
+          const del = document.createElement("button");
+          del.className = "px-1 text-slateStone hover:text-brass";
+          del.innerHTML = `<i data-lucide="x" class="w-3 h-3"></i>`;
+          del.onclick = () => {
+            portfolioData.categories.splice(idx, 1);
+            if (activeCategory === cat) activeCategory = "All Projects";
+            savePortfolioData(true);
+            renderCategories();
+            renderProjects();
+          };
+          wrap.appendChild(del);
+        }
+        container.appendChild(wrap);
+      });
+
+      if (isEditMode) {
+        const add = document.createElement("button");
+        add.className = "px-2.5 py-1.5 border border-dashed border-brass text-brass font-mono text-[11px] uppercase tracking-wider hover:bg-brass/10 transition";
+        add.textContent = "+ Tab";
+        add.onclick = () => {
+          const name = window.prompt("New category name:");
+          if (name && name.trim() && !portfolioData.categories.includes(name.trim())) {
+            portfolioData.categories.push(name.trim());
+            savePortfolioData(false);
+            renderCategories();
+          }
+        };
+        container.appendChild(add);
+      }
+    }
+
+    function renderProjects() {
+      const list = document.getElementById("projects-list");
+      list.innerHTML = "";
+
+      const filtered = activeCategory === "All Projects"
+        ? portfolioData.projects
+        : portfolioData.projects.filter(p => p.category === activeCategory);
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="py-16 text-center font-mono text-xs text-slateStone uppercase tracking-widest">No projects in "${escapeHtml(activeCategory)}"</div>`;
+        return;
+      }
+
+      filtered.forEach((proj, idx) => {
+        const num = String(idx + 1).padStart(2, "0");
+        const subCount = (proj.subprojects || []).length;
+        const row = document.createElement("article");
+        row.className = "group py-8 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start hover:bg-charcoal/60 transition px-2 sm:px-4 -mx-2 sm:-mx-4";
+
+        row.innerHTML = `
+          <!-- Index & Category Column -->
+          <div class="lg:col-span-2 flex lg:flex-col justify-between gap-2 font-mono">
+            <span class="text-3xl sm:text-4xl font-display font-bold text-brass">${num}</span>
+            <div class="text-right lg:text-left">
+              <span class="block text-[11px] uppercase tracking-widest text-bone">${escapeHtml(proj.category)}</span>
+              <span class="block text-[11px] text-slateStone mt-0.5">${escapeHtml(proj.date)}</span>
+            </div>
+          </div>
+
+          <!-- Title, Summary & Tags Column -->
+          <div class="lg:col-span-6 space-y-4">
+            <h3 onclick="openProjectModal('${proj.id}')" class="text-2xl sm:text-3xl font-bold text-bone group-hover:text-brass transition cursor-pointer tracking-tight">
+              ${escapeHtml(proj.title)}
+            </h3>
+            <p class="text-slateStone text-sm sm:text-base leading-relaxed">
+              ${escapeHtml(proj.summary)}
+            </p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              ${(proj.tags || []).map(t => `<span class="px-2.5 py-1 border border-hairline bg-charcoal font-mono text-[10px] uppercase tracking-wider text-bone/90">${escapeHtml(t)}</span>`).join("")}
+            </div>
+            <div class="pt-2">
+              <button onclick="openProjectModal('${proj.id}')" class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-bone group-hover:text-brass transition border-b border-hairline group-hover:border-brass pb-1">
+                <span>${isEditMode ? 'Edit Dossier &amp; Modules' : 'Open Dossier'} (${subCount} ${subCount === 1 ? 'Module' : 'Modules'})</span>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Technical Drawing / Photo Thumbnail Column -->
+          <div class="lg:col-span-4 cursor-pointer" onclick="openProjectModal('${proj.id}')">
+            <div class="border border-hairline bg-charcoal aspect-[16/10] overflow-hidden reticle-frame">
+              <img src="${proj.coverImage}" alt="${escapeHtml(proj.title)}" class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300" />
+            </div>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function addNewProject() {
+      const cat = activeCategory !== "All Projects" ? activeCategory : (portfolioData.categories[1] || "Amador UAVs");
+      const newProj = {
+        id: "proj-" + Date.now(),
+        title: "New Engineering Project",
+        category: cat,
+        date: "2026",
+        coverImage: makeTechnicalSVG("gear"),
+        summary: "Describe the mechanical problem, your CAD and fabrication process, and measurable test results.",
+        tags: ["Onshape", "FDM 3D Printing"],
+        subprojects: [
+          {
+            id: "sub-" + Date.now(),
+            tabTitle: "1. System Overview",
+            heading: "Primary Assembly & Design Notes",
+            description: "Document CAD modeling, material selection, tolerances, and test observations.",
+            image: makeTechnicalSVG("gear"),
+            specs: [
+              { label: "CAD Suite", value: "Onshape / Fusion" },
+              { label: "Fabrication", value: "Carbon Fiber / FDM" }
+            ]
+          }
+        ]
+      };
+      portfolioData.projects.unshift(newProj);
+      savePortfolioData(false);
+      renderProjects();
+      lucide.createIcons();
+      openProjectModal(newProj.id);
+    }
+
+    function openProjectModal(id) {
+      const proj = portfolioData.projects.find(p => p.id === id);
+      if (!proj) return;
+      activeModalProjectId = id;
+      activeSubprojectIndex = 0;
+      const m = document.getElementById("project-modal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+      document.body.style.overflow = "hidden";
+      renderModalContent();
+    }
+
+    function closeProjectModal() {
+      const m = document.getElementById("project-modal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+      document.body.style.overflow = "";
+      activeModalProjectId = null;
+      renderProjects();
+      lucide.createIcons();
+    }
+
+    function renderModalContent() {
+      const proj = portfolioData.projects.find(p => p.id === activeModalProjectId);
+      if (!proj) return;
+
+      document.getElementById("modal-project-category").textContent = proj.category;
+      document.getElementById("modal-project-date").textContent = proj.date;
+
+      const titleEl = document.getElementById("modal-project-title");
+      const sumEl = document.getElementById("modal-project-summary");
+      titleEl.textContent = proj.title;
+      sumEl.textContent = proj.summary;
+
+      if (isEditMode) {
+        titleEl.setAttribute("contenteditable", "true");
+        titleEl.setAttribute("data-editable", "true");
+        titleEl.onblur = () => { proj.title = titleEl.innerText.trim(); savePortfolioData(true); };
+
+        sumEl.setAttribute("contenteditable", "true");
+        sumEl.setAttribute("data-editable", "true");
+        sumEl.onblur = () => { proj.summary = sumEl.innerText.trim(); savePortfolioData(true); };
+
+        const sel = document.getElementById("modal-category-select");
+        sel.innerHTML = portfolioData.categories
+          .filter(c => c !== "All Projects")
+          .map(c => `<option value="${escapeHtml(c)}" ${c === proj.category ? "selected" : ""}>${escapeHtml(c)}</option>`)
+          .join("");
+        document.getElementById("modal-date-input").value = proj.date;
+      } else {
+        titleEl.removeAttribute("contenteditable");
+        titleEl.removeAttribute("data-editable");
+        sumEl.removeAttribute("contenteditable");
+        sumEl.removeAttribute("data-editable");
+      }
+
+      if (!proj.subprojects || proj.subprojects.length === 0) {
+        proj.subprojects = [{
+          id: "sub-def",
+          tabTitle: "1. Overview",
+          heading: "Technical Details",
+          description: "Add details in Edit Mode.",
+          image: proj.coverImage,
+          specs: []
+        }];
+      }
+      if (activeSubprojectIndex >= proj.subprojects.length) activeSubprojectIndex = 0;
+
+      const tabsBar = document.getElementById("subproject-tabs-bar");
+      tabsBar.innerHTML = "";
+      proj.subprojects.forEach((sub, idx) => {
+        const b = document.createElement("button");
+        b.className = idx === activeSubprojectIndex
+          ? "px-3.5 py-2 bg-brass text-carbon font-mono text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap transition"
+          : "px-3.5 py-2 border border-hairline text-slateStone hover:text-bone font-mono text-[11px] uppercase tracking-wider whitespace-nowrap transition";
+        b.textContent = sub.tabTitle;
+        b.onclick = () => { activeSubprojectIndex = idx; renderModalContent(); };
+        tabsBar.appendChild(b);
+      });
+
+      const sub = proj.subprojects[activeSubprojectIndex];
+      const panel = document.getElementById("subproject-content-panel");
+      panel.innerHTML = `
+        <div class="edit-only flex flex-wrap items-center justify-between gap-3 p-3 bg-charcoal border border-hairline">
+          <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+            <span class="font-mono text-[10px] uppercase tracking-widest text-slateStone">Tab:</span>
+            <input type="text" value="${escapeHtml(sub.tabTitle)}" oninput="updateSubprojectField('tabTitle', this.value)" class="w-full bg-carbon border border-hairline px-2.5 py-1.5 font-mono text-xs text-bone focus:outline-none focus:border-brass" />
+          </div>
+          <div class="flex items-center gap-2 font-mono text-[11px] uppercase">
+            <button onclick="setAsCover()" class="px-2.5 py-1.5 border border-hairline text-bone hover:border-brass transition">Set as Cover</button>
+            ${proj.subprojects.length > 1 ? `<button onclick="deleteSubproject()" class="px-2.5 py-1.5 border border-hairline text-slateStone hover:border-brass hover:text-brass transition">Delete Tab</button>` : ''}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div class="lg:col-span-6">
+            <div class="relative border border-hairline bg-charcoal aspect-[16/10] overflow-hidden">
+              <img src="${sub.image}" alt="${escapeHtml(sub.heading)}" class="w-full h-full object-cover" />
+              <div class="edit-only absolute inset-0 bg-carbon/85 flex flex-col items-center justify-center gap-2.5 p-4">
+                <label class="cursor-pointer px-4 py-2 bg-brass text-carbon font-mono text-xs font-semibold uppercase tracking-wider hover:bg-brassHover transition flex items-center gap-2">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  <span>Upload Image</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleSubImageUpload(event)" />
+                </label>
+                <button onclick="promptSubImageURL()" class="font-mono text-[11px] text-bone underline hover:text-brass">Or paste image URL</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 space-y-5">
+            <h4 id="sub-heading-el" ${isEditMode ? 'contenteditable="true" data-editable="true"' : ''} class="text-xl sm:text-2xl font-bold text-bone tracking-tight">${escapeHtml(sub.heading)}</h4>
+            <p id="sub-desc-el" ${isEditMode ? 'contenteditable="true" data-editable="true"' : ''} class="text-slateStone text-sm leading-relaxed">${escapeHtml(sub.description)}</p>
+
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono text-[10px] uppercase tracking-widest text-slateStone">Specification Sheet</span>
+                <button onclick="addSpecRow()" class="edit-only font-mono text-[10px] uppercase tracking-wider text-brass hover:underline">+ Add Row</button>
+              </div>
+              <div class="border-t border-hairline divide-y divide-hairline font-mono text-xs">
+                ${(sub.specs || []).map((sp, i) => `
+                  <div class="py-2.5 flex items-center justify-between gap-4">
+                    <span ${isEditMode ? `contenteditable="true" data-editable="true" onblur="updateSpec(${i}, 'label', this.innerText.trim())"` : ''} class="text-slateStone">${escapeHtml(sp.label)}</span>
+                    <div class="flex items-center gap-2">
+                      <span ${isEditMode ? `contenteditable="true" data-editable="true" onblur="updateSpec(${i}, 'value', this.innerText.trim())"` : ''} class="text-bone text-right">${escapeHtml(sp.value)}</span>
+                      <button onclick="deleteSpec(${i})" class="edit-only text-slateStone hover:text-brass"><i data-lucide="x" class="w-3 h-3"></i></button>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (isEditMode) {
+        const h = document.getElementById("sub-heading-el");
+        const d = document.getElementById("sub-desc-el");
+        h.onblur = () => { sub.heading = h.innerText.trim(); savePortfolioData(true); };
+        d.onblur = () => { sub.description = d.innerText.trim(); savePortfolioData(true); };
+      }
+
+      lucide.createIcons();
+    }
+
+    function updateModalProjectField(field, val) {
+      const p = portfolioData.projects.find(x => x.id === activeModalProjectId);
+      if (!p) return;
+      p[field] = val;
+      if (field === "category") document.getElementById("modal-project-category").textContent = val;
+      if (field === "date") document.getElementById("modal-project-date").textContent = val;
+      savePortfolioData(true);
+    }
+
+    function updateSubprojectField(field, val) {
+      const p = portfolioData.projects.find(x => x.id === activeModalProjectId);
+      if (!p) return;
+      p.subprojects[activeSubprojectIndex][field] = val;
+      savePortfolioData(true);
+      if (field === "tabTitle") {
+        const btns = document.getElementById("subproject-tabs-bar").querySelectorAll("button");
+        if (btns[activeSubprojectIndex]) btns[activeSubprojectIndex].textContent = val;
+      }
+    }
+
+    function handleSubImageUpload(e) {
+      handleImageUpload(e, null, (url) => {
+        const p = portfolioData.projects.find(x => x.id === activeModalProjectId);
+        if (!p) return;
+        p.subprojects[activeSubprojectIndex].image = url;
+        if (activeSubprojectIndex === 0) p.coverImage = url;
+        savePortfolioData(false);
+        renderModalContent();
+      });
+    }
+
+    function promptSubImageURL() {
+      promptImageURL(null, (url) => {
+        const p = portfolioData.projects.find(x => x.id === activeModalProjectId);
+        if (!p) return;
+        p.subprojects[activeSubprojectIndex].image = url;
+        if (activeSubprojectIndex === 0) p.coverImage = url;
+        savePortfolioData(false);
+        renderModalContent();
+      });
+    }
+
+    function setAsCover() {
+      const p = portfolioData.projects.find(x => x.id === activeModalProjectId);
+      if (!p) return;
+      p.coverImage = p.subprojects[activeSubprojectIndex].image;
+      savePortfolioData(false);
+      showToast("Cover image updated");
+    }
+
+    function addSubprojectTab() {
+      const p = portfolioData.projects.find(x => x.id === activeModalProjectId);
+      if (!p) return;
+      const n = p.subprojects.length + 1;
+      p.subprojects.push({
+        id: "sub-" + Date.now(),
+        tabTitle: `${n}. New Module`,
+        heading: "Module Design & Notes",
+        description: "Document CAD modeling, materials, and test results.",
+        image: makeTechnicalSVG("gear"),
+        specs: [{ label: "Material", value: "Carbon Fiber / PETG" }]
+      });
+      activeSubprojectIndex = p.subprojects.length - 1;
+      savePortfolioData(false);
+      renderModalContent();
+    }
+
+    function deleteSubproject() {
+      const p = portfolioData.projects.find(x => x.id === activeModalProjectId);
+      if (!p || p.subprojects.length <= 1) return;
+      p.subprojects.splice(activeSubprojectIndex, 1);
+      activeSubprojectIndex = Math.max(0, activeSubprojectIndex - 1);
+      savePortfolioData(false);
+      renderModalContent();
+    }
+
+    function addSpecRow() {
+      const p = portfolioData.projects.find(x => x.id === activeModalProjectId);
+      if (!p) return;
+      p.subprojects[activeSubprojectIndex].specs.push({ label: "Parameter", value: "Value" });
+      savePortfolioData(true);
+      renderModalContent();
+    }
+
+    function updateSpec(i, key, val) {
+      const p = portfolioData.projects.find(x => x.id === activeModalProjectId);
+      if (!p) return;
+      p.subprojects[activeSubprojectIndex].specs[i][key] = val;
+      savePortfolioData(true);
+    }
+
+    function deleteSpec(i) {
+      const p = portfolioData.projects.find(x => x.id === activeModalProjectId);
+      if (!p) return;
+      p.subprojects[activeSubprojectIndex].specs.splice(i, 1);
+      savePortfolioData(true);
+      renderModalContent();
+    }
+
+    function deleteCurrentModalProject() {
+      const p = portfolioData.projects.find(x => x.id === activeModalProjectId);
+      if (!p) return;
+      customConfirm("Delete Project", `Remove "${p.title}" and all subprojects?`, () => {
+        portfolioData.projects = portfolioData.projects.filter(x => x.id !== activeModalProjectId);
+        savePortfolioData(false);
+        closeProjectModal();
+      });
+    }
+
+    function renderSkills() {
+      const grid = document.getElementById("skills-grid");
+      grid.innerHTML = "";
+      portfolioData.skills.forEach((grp, gIdx) => {
+        const cell = document.createElement("div");
+        cell.className = "p-6 border-r border-b border-hairline bg-carbon flex flex-col justify-between space-y-5";
+        cell.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="font-mono text-[10px] text-brass block mb-1">0${gIdx + 1}</span>
+                <h3 ${isEditMode ? `contenteditable="true" data-editable="true" onblur="updateSkillCat(${gIdx}, this.innerText.trim())"` : ''} class="font-display font-bold text-bone text-base uppercase tracking-tight">
+                  ${escapeHtml(grp.category)}
+                </h3>
+              </div>
+              <button onclick="deleteSkillGroup(${gIdx})" class="edit-only text-slateStone hover:text-brass"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+            <ul class="space-y-2.5 font-mono text-xs text-slateStone">
+              ${grp.items.map((item, iIdx) => `
+                <li class="flex items-start justify-between gap-2 border-b border-hairline/60 pb-2">
+                  <span ${isEditMode ? `contenteditable="true" data-editable="true" onblur="updateSkillItem(${gIdx}, ${iIdx}, this.innerText.trim())"` : ''} class="text-bone/90">${escapeHtml(item)}</span>
+                  <button onclick="deleteSkillItem(${gIdx}, ${iIdx})" class="edit-only text-slateStone hover:text-brass shrink-0"><i data-lucide="x" class="w-3 h-3"></i></button>
+                </li>
+              `).join("")}
+            </ul>
+          </div>
+          <button onclick="addSkillItem(${gIdx})" class="edit-only font-mono text-[10px] uppercase tracking-wider text-brass hover:underline text-left">+ Add Skill</button>
+        `;
+        grid.appendChild(cell);
+      });
+    }
+
+    function updateSkillCat(g, v) { portfolioData.skills[g].category = v; savePortfolioData(true); }
+    function deleteSkillGroup(g) { portfolioData.skills.splice(g, 1); savePortfolioData(false); renderSkills(); lucide.createIcons(); }
+    function addSkillGroup() {
+      portfolioData.skills.push({ id: "sk-" + Date.now(), category: "New Capability", items: ["New Tool / Skill"] });
+      savePortfolioData(false);
+      renderSkills();
+      lucide.createIcons();
+    }
+    function updateSkillItem(g, i, v) { portfolioData.skills[g].items[i] = v; savePortfolioData(true); }
+    function deleteSkillItem(g, i) { portfolioData.skills[g].items.splice(i, 1); savePortfolioData(true); renderSkills(); lucide.createIcons(); }
+    function addSkillItem(g) { portfolioData.skills[g].items.push("New Skill"); savePortfolioData(true); renderSkills(); lucide.createIcons(); }
+
+    function renderExperience() {
+      const list = document.getElementById("experience-list");
+      list.innerHTML = "";
+      portfolioData.experience.forEach((exp, idx) => {
+        const row = document.createElement("div");
+        row.className = "py-8 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-start";
+        row.innerHTML = `
+          <div class="md:col-span-3 font-mono text-xs text-brass uppercase tracking-widest">
+            <span ${isEditMode ? `contenteditable="true" data-editable="true" onblur="updateExp(${idx}, 'period', this.innerText.trim())"` : ''}>${escapeHtml(exp.period)}</span>
+          </div>
+          <div class="md:col-span-9 space-y-2.5">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <h3 ${isEditMode ? `contenteditable="true" data-editable="true" onblur="updateExp(${idx}, 'role', this.innerText.trim())"` : ''} class="text-xl font-bold text-bone tracking-tight">${escapeHtml(exp.role)}</h3>
+                <p ${isEditMode ? `contenteditable="true" data-editable="true" onblur="updateExp(${idx}, 'organization', this.innerText.trim())"` : ''} class="font-mono text-xs text-sage uppercase tracking-wider mt-0.5">${escapeHtml(exp.organization)}</p>
+              </div>
+              <button onclick="deleteExp(${idx})" class="edit-only text-slateStone hover:text-brass"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+            <p ${isEditMode ? `contenteditable="true" data-editable="true" onblur="updateExp(${idx}, 'description', this.innerText.trim())"` : ''} class="text-slateStone text-sm leading-relaxed max-w-3xl">
+              ${escapeHtml(exp.description)}
+            </p>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function updateExp(i, f, v) { portfolioData.experience[i][f] = v; savePortfolioData(true); }
+    function addExperienceItem() {
+      portfolioData.experience.push({
+        id: "exp-" + Date.now(),
+        role: "Engineering Role",
+        organization: "Organization Name",
+        period: "2026",
+        description: "Describe hardware built, CAD tools used, and measurable outcomes."
+      });
+      savePortfolioData(false);
+      renderExperience();
+      lucide.createIcons();
+    }
+    function deleteExp(i) { portfolioData.experience.splice(i, 1); savePortfolioData(false); renderExperience(); lucide.createIcons(); }
+
+    function copyEmail() {
+      const inp = document.createElement("input");
+      inp.value = portfolioData.contact.email;
+      document.body.appendChild(inp);
+      inp.select();
+      document.execCommand("copy");
+      document.body.removeChild(inp);
+      showToast("Email copied to clipboard");
+    }
+
+    function exportStandaloneHTML() {
+      const wasEditing = isEditMode;
+      if (wasEditing) {
+        document.body.classList.remove("edit-mode-active");
+        document.getElementById("edit-banner").classList.add("hidden");
+        document.getElementById("edit-btn-label").textContent = "Edit: OFF";
+        document.getElementById("edit-indicator").className = "w-2 h-2 bg-slateStone";
+      }
+
+      const modal = document.getElementById("project-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelector("body").classList.remove("edit-mode-active");
+
+      let stateTag = clone.querySelector("#embedded-portfolio-state");
+      if (!stateTag) {
+        stateTag = clone.ownerDocument.createElement("script");
+        stateTag.id = "embedded-portfolio-state";
+        stateTag.type = "application/json";
+        clone.querySelector("head").appendChild(stateTag);
+      }
+      stateTag.textContent = JSON.stringify(portfolioData);
+
+      const blob = new Blob(["<!DOCTYPE html>\n" + clone.outerHTML], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      a.click();
+      URL.revokeObjectURL(url);
+
+      if (wasEditing) {
+        document.body.classList.add("edit-mode-active");
+        document.getElementById("edit-banner").classList.remove("hidden");
+        document.getElementById("edit-btn-label").textContent = "Edit: ON";
+        document.getElementById("edit-indicator").className = "w-2 h-2 bg-brass animate-pulse";
+      }
+
+      showToast("Downloaded index.html with all edits saved");
+    }
+
+    function exportJSONBackup() {
+      const blob = new Blob([JSON.stringify(portfolioData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "tom-simon-portfolio-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("JSON backup downloaded");
+    }
+
+    function promptResetData() {
+      customConfirm("Reset Dossier", "Restore back to your saved Amador UAVs baseline?", () => {
+        localStorage.removeItem(STORAGE_KEY);
+        portfolioData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        activeCategory = "All Projects";
+        renderAll();
+        showToast("Reset to baseline");
+      });
+    }
+
+    function renderAll() {
+      renderProfile();
+      renderCategories();
+      renderProjects();
+      renderSkills();
+      renderExperience();
+      applyContentEditable();
+      lucide.createIcons();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initPublicLockState();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
