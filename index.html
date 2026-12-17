@@ -793,15 +793,17 @@
       }
     });
 
-    function initPublicLockState() {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("locked") === "true") {
-        document.body.classList.add("public-locked");
-      } else if (params.get("edit") === "true") {
-        document.body.classList.remove("public-locked");
-      }
-    }
+function initPublicLockState() {
+  const params = new URLSearchParams(window.location.search);
 
+  // Default to locked public view
+  document.body.classList.add("public-locked");
+
+  // Only unlock when explicitly requested
+  if (params.get("edit") === "true") {
+    document.body.classList.remove("public-locked");
+  }
+}
     function lockPublicView() {
       if (isEditMode) toggleEditMode();
       document.body.classList.add("public-locked");
